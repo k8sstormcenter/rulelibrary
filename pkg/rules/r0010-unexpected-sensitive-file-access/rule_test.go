@@ -130,3 +130,79 @@ func TestR0010UnexpectedSensitiveFileAccess(t *testing.T) {
 		t.Fatalf("Rule evaluation should have failed for non-sensitive file")
 	}
 }
+
+// TestR0010DistroCredentialPaths covers cluster-credential/kubeconfig paths whose
+// absolute location varies by distribution (rke2, k3s, k0s, MicroK8s, OpenShift,
+// kubeadm). An SBOB authored on one distro must still alert on another distro's
+// credential paths; a whitelisted path must not fire.
+func TestR0010DistroCredentialPaths(t *testing.T) {
+	ruleSpec, err := common.LoadRuleFromYAML("unexpected-sensitive-file-access.yaml")
+	if err != nil {
+		t.Fatalf("Failed to load rule: %v", err)
+	}
+
+	tests := []struct {
+		name      string
+		path      string
+		whitelist string // if set, path is added to the profile Opens
+		want      bool
+	}{
+		{"rke2 kubeconfig", "/etc/rancher/rke2/rke2.yaml", "", true},
+		{"rke2 node token", "/var/lib/rancher/rke2/server/token", "", true},
+		{"rke2 server tls", "/var/lib/rancher/rke2/server/tls/server-ca.crt", "", true},
+		{"k3s kubeconfig", "/etc/rancher/k3s/k3s.yaml", "", true},
+		{"k3s node token", "/var/lib/rancher/k3s/server/token", "", true},
+		{"k0s admin conf", "/var/lib/k0s/pki/admin.conf", "", true},
+		{"k0s config", "/etc/k0s/k0s.yaml", "", true},
+		{"microk8s creds", "/var/snap/microk8s/current/credentials/client.config", "", true},
+		{"microk8s certs", "/var/snap/microk8s/current/certs/ca.crt", "", true},
+		{"kubeadm admin conf", "/etc/kubernetes/admin.conf", "", true},
+		{"kubeadm pki", "/etc/kubernetes/pki/ca.key", "", true},
+		{"openshift static pods", "/etc/kubernetes/static-pod-resources/kube-apiserver-certs/secrets", "", true},
+		{"kubelet pki", "/var/lib/kubelet/pki/kubelet-client-current.pem", "", true},
+		{"shadow still covered", "/etc/shadow", "", true},
+		{"non-sensitive not covered", "/etc/hostname", "", false},
+		{"rke2 sibling not matched", "/etc/rancher/rke2other", "", false}, // dir-prefix boundary
+		{"whitelisted rke2 kubeconfig", "/etc/rancher/rke2/rke2.yaml", "/etc/rancher/rke2/rke2.yaml", false},
+		{"whitelisted k0s admin", "/var/lib/k0s/pki/admin.conf", "/var/lib/k0s/pki/admin.conf", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			objCache := &objectcachev1.RuleObjectCacheMock{
+				ContainerIDToSharedData: maps.NewSafeMap[string, *objectcache.WatchedContainerData](),
+			}
+			objCache.SetSharedContainerData("test", &objectcache.WatchedContainerData{
+				ContainerType: objectcache.Container,
+				ContainerInfos: map[objectcache.ContainerType][]objectcache.ContainerInfo{
+					objectcache.Container: {{Name: "test"}},
+				},
+			})
+			if tt.whitelist != "" {
+				p := &v1beta1.ApplicationProfile{}
+				p.Spec.Containers = append(p.Spec.Containers, v1beta1.ApplicationProfileContainer{
+					Name:  "test",
+					Opens: []v1beta1.OpenCalls{{Path: tt.whitelist, Flags: []string{"O_RDONLY"}}},
+				})
+				objCache.SetApplicationProfile(p)
+			}
+			celEngine, err := celengine.NewCEL(objCache, config.Config{
+				CelConfigCache: cache.FunctionCacheConfig{MaxSize: 1000, TTL: 1 * time.Microsecond},
+			})
+			if err != nil {
+				t.Fatalf("Failed to create CEL engine: %v", err)
+			}
+			ev := &events.EnrichedEvent{Event: &utils.StructEvent{
+				Comm: "test-process", Container: "test", ContainerID: "test",
+				EventType: utils.OpenEventType, Flags: []string{"O_RDONLY"}, Path: tt.path, Pid: 1234,
+			}}
+			got, err := celEngine.EvaluateRule(ev, ruleSpec.Rules[0].Expressions.RuleExpression)
+			if err != nil {
+				t.Fatalf("evaluate: %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("path %q: want trigger=%v got=%v", tt.path, tt.want, got)
+			}
+		})
+	}
+}

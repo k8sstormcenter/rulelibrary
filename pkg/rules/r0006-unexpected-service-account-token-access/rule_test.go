@@ -135,6 +135,36 @@ func TestR0006UnexpectedServiceAccountTokenAccess(t *testing.T) {
 			expectTrigger: false,
 			description:   "Should not trigger for paths that look similar but are not service account tokens",
 		},
+		{
+			name:          "gke bound projected token without profile",
+			event:         createTestEvent("test", "container123", "/var/run/secrets/tokens/gcp-ksa/token", []string{"O_RDONLY"}),
+			expectTrigger: true,
+			description:   "Should trigger for GKE bound/projected token access without profile",
+		},
+		{
+			name:  "gke bound projected token with matching profile",
+			event: createTestEvent("test", "container123", "/var/run/secrets/tokens/gcp-ksa/token", []string{"O_RDONLY"}),
+			profile: createTestProfile("test", []v1beta1.OpenCalls{
+				{Path: "/var/run/secrets/tokens/gcp-ksa/token", Flags: []string{"O_RDONLY"}},
+			}),
+			expectTrigger: false,
+			description:   "Should not trigger when GKE token path is whitelisted (suffix /token)",
+		},
+		{
+			name:          "aks azure workload identity token without profile",
+			event:         createTestEvent("test", "container123", "/var/run/secrets/azure/tokens/azure-identity-token", []string{"O_RDONLY"}),
+			expectTrigger: true,
+			description:   "Should trigger for AKS azure-identity-token (does NOT end in /token) without profile",
+		},
+		{
+			name:  "aks azure workload identity token with matching profile",
+			event: createTestEvent("test", "container123", "/var/run/secrets/azure/tokens/azure-identity-token", []string{"O_RDONLY"}),
+			profile: createTestProfile("test", []v1beta1.OpenCalls{
+				{Path: "/var/run/secrets/azure/tokens/azure-identity-token", Flags: []string{"O_RDONLY"}},
+			}),
+			expectTrigger: false,
+			description:   "Should not trigger when AKS token path is whitelisted via exact was_path_opened arm",
+		},
 	}
 
 	for _, tt := range tests {

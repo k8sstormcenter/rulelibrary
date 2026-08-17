@@ -16,12 +16,49 @@ spec:
         uniqueId: "event.comm + '_' + event.oldPath"
         ruleExpression:
           - eventType: "symlink"
-            expression: "(event.oldPath.startsWith('/etc/shadow') || event.oldPath.startsWith('/etc/sudoers')) && !cp.was_path_opened(event.containerId, event.oldPath)"
+            expression: >
+              (event.oldPath.startsWith('/etc/shadow') ||
+               event.oldPath.startsWith('/etc/sudoers') ||
+               event.oldPath.startsWith('/etc/kubernetes/admin.conf') ||
+               event.oldPath.startsWith('/etc/kubernetes/kubelet.conf') ||
+               event.oldPath.startsWith('/etc/kubernetes/controller-manager.conf') ||
+               event.oldPath.startsWith('/etc/kubernetes/scheduler.conf') ||
+               event.oldPath.startsWith('/etc/kubernetes/kubeconfig') ||
+               event.oldPath.startsWith('/etc/kubernetes/pki/') ||
+               event.oldPath.startsWith('/etc/kubernetes/static-pod-resources/') ||
+               event.oldPath.startsWith('/var/lib/kubelet/pki/') ||
+               event.oldPath.startsWith('/var/lib/kubelet/kubeconfig') ||
+               event.oldPath.startsWith('/etc/rancher/rke2/') ||
+               event.oldPath.startsWith('/var/lib/rancher/rke2/server/') ||
+               event.oldPath.startsWith('/etc/rancher/k3s/') ||
+               event.oldPath.startsWith('/var/lib/rancher/k3s/server/') ||
+               event.oldPath.startsWith('/etc/k0s/') ||
+               event.oldPath.startsWith('/var/lib/k0s/pki/') ||
+               event.oldPath.startsWith('/var/snap/microk8s/current/credentials/') ||
+               event.oldPath.startsWith('/var/snap/microk8s/current/certs/')) &&
+              !cp.was_path_opened(event.containerId, event.oldPath)
       profileDependency: 1
       profileDataRequired:
         opens:
           - prefix: "/etc/shadow"
           - prefix: "/etc/sudoers"
+          - prefix: "/etc/kubernetes/admin.conf"
+          - prefix: "/etc/kubernetes/kubelet.conf"
+          - prefix: "/etc/kubernetes/controller-manager.conf"
+          - prefix: "/etc/kubernetes/scheduler.conf"
+          - prefix: "/etc/kubernetes/kubeconfig"
+          - prefix: "/etc/kubernetes/pki/"
+          - prefix: "/etc/kubernetes/static-pod-resources/"
+          - prefix: "/var/lib/kubelet/pki/"
+          - prefix: "/var/lib/kubelet/kubeconfig"
+          - prefix: "/etc/rancher/rke2/"
+          - prefix: "/var/lib/rancher/rke2/server/"
+          - prefix: "/etc/rancher/k3s/"
+          - prefix: "/var/lib/rancher/k3s/server/"
+          - prefix: "/etc/k0s/"
+          - prefix: "/var/lib/k0s/pki/"
+          - prefix: "/var/snap/microk8s/current/credentials/"
+          - prefix: "/var/snap/microk8s/current/certs/"
       severity: 5
       supportPolicy: true
       isTriggerAlert: true

@@ -132,3 +132,65 @@ func TestR1010SymlinkCreatedOverSensitiveFile(t *testing.T) {
 		t.Fatalf("Rule evaluation should have failed")
 	}
 }
+
+// TestR1010DistroCredentialSymlinks covers symlinks created over distro-specific
+// cluster-credential files (rke2/k3s/k0s/MicroK8s/OpenShift), not just shadow/sudoers.
+func TestR1010DistroCredentialSymlinks(t *testing.T) {
+	ruleSpec, err := common.LoadRuleFromYAML("symlink-created-over-sensitive-file.yaml")
+	if err != nil {
+		t.Fatalf("Failed to load rule: %v", err)
+	}
+	tests := []struct {
+		name      string
+		oldPath   string
+		whitelist string
+		want      bool
+	}{
+		{"rke2 kubeconfig", "/etc/rancher/rke2/rke2.yaml", "", true},
+		{"k3s node token", "/var/lib/rancher/k3s/server/token", "", true},
+		{"k0s admin conf", "/var/lib/k0s/pki/admin.conf", "", true},
+		{"microk8s creds", "/var/snap/microk8s/current/credentials/client.config", "", true},
+		{"openshift kubeconfig", "/etc/kubernetes/kubeconfig", "", true},
+		{"sudoers still covered", "/etc/sudoers", "", true},
+		{"non-sensitive", "/tmp/x", "", false},
+		{"whitelisted rke2", "/etc/rancher/rke2/rke2.yaml", "/etc/rancher/rke2/rke2.yaml", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			objCache := &objectcachev1.RuleObjectCacheMock{
+				ContainerIDToSharedData: maps.NewSafeMap[string, *objectcache.WatchedContainerData](),
+			}
+			objCache.SetSharedContainerData("test", &objectcache.WatchedContainerData{
+				ContainerType: objectcache.Container,
+				ContainerInfos: map[objectcache.ContainerType][]objectcache.ContainerInfo{
+					objectcache.Container: {{Name: "test"}},
+				},
+			})
+			if tt.whitelist != "" {
+				p := &v1beta1.ApplicationProfile{}
+				p.Spec.Containers = append(p.Spec.Containers, v1beta1.ApplicationProfileContainer{
+					Name:  "test",
+					Opens: []v1beta1.OpenCalls{{Path: tt.whitelist, Flags: []string{"O_RDONLY"}}},
+				})
+				objCache.SetApplicationProfile(p)
+			}
+			celEngine, err := celengine.NewCEL(objCache, config.Config{
+				CelConfigCache: cache.FunctionCacheConfig{MaxSize: 1000, TTL: 1 * time.Microsecond},
+			})
+			if err != nil {
+				t.Fatalf("Failed to create CEL engine: %v", err)
+			}
+			ev := &events.EnrichedEvent{Event: &utils.StructEvent{
+				Comm: "test", Container: "test", ContainerID: "test",
+				EventType: utils.SymlinkEventType, OldPath: tt.oldPath, NewPath: "/tmp/link",
+			}}
+			got, err := celEngine.EvaluateRule(ev, ruleSpec.Rules[0].Expressions.RuleExpression)
+			if err != nil {
+				t.Fatalf("evaluate: %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("oldPath %q: want %v got %v", tt.oldPath, tt.want, got)
+			}
+		})
+	}
+}
