@@ -161,39 +161,40 @@ spec:
           - "dns"
           - "anomaly"
           - "networkprofile"
-      - name: "Unexpected service account token access"
+      - name: Unexpected service account token access
         enabled: true
-        id: "R0006"
-        description: "Detecting unexpected access to service account token."
+        id: R0006
+        description: Detecting unexpected access to service account / workload-identity tokens across providers (Kubernetes, EKS, GKE bound tokens, AKS Azure workload identity).
         expressions:
-          message: "'Unexpected access to service account token: ' + event.path + ' with flags: ' + event.flags.join(',')"
-          uniqueId: "event.comm"
+          message: '''Unexpected access to service account token: '' + event.path + '' with flags: '' + event.flags.join('','')'
+          uniqueId: event.comm
           ruleExpression:
-            - eventType: "open"
-              expression: >
-                ((event.path.startsWith('/run/secrets/kubernetes.io/serviceaccount') && event.path.endsWith('/token')) || 
-                 (event.path.startsWith('/var/run/secrets/kubernetes.io/serviceaccount') && event.path.endsWith('/token')) ||
-                 (event.path.startsWith('/run/secrets/eks.amazonaws.com/serviceaccount') && event.path.endsWith('/token')) ||
-                 (event.path.startsWith('/var/run/secrets/eks.amazonaws.com/serviceaccount') && event.path.endsWith('/token'))) &&
-                !ap.was_path_opened_with_suffix(event.containerId, '/token')
+          - eventType: open
+            expression: "((event.path.startsWith('/run/secrets/kubernetes.io/serviceaccount') && event.path.endsWith('/token')) || \n (event.path.startsWith('/var/run/secrets/kubernetes.io/serviceaccount') &&\
+              \ event.path.endsWith('/token')) ||\n (event.path.startsWith('/run/secrets/eks.amazonaws.com/serviceaccount') && event.path.endsWith('/token')) ||\n (event.path.startsWith('/var/run/secrets/eks.amazonaws.com/serviceaccount')\
+              \ && event.path.endsWith('/token')) ||\n (event.path.startsWith('/run/secrets/tokens/') && event.path.endsWith('/token')) ||\n (event.path.startsWith('/var/run/secrets/tokens/') && event.path.endsWith('/token'))\
+              \ ||\n event.path.startsWith('/run/secrets/azure/tokens/') ||\n event.path.startsWith('/var/run/secrets/azure/tokens/')) &&\n!(ap.was_path_opened_with_suffix(event.containerId, '/token') ||\n  ap.was_path_opened(event.containerId,\
+              \ event.path))\n"
         state:
           includePrefixes:
-            - /run/secrets
-            - /var/run/secrets
+          - /run/secrets
+          - /var/run/secrets
         profileDependency: 0
         profileDataRequired:
           opens:
-            - suffix: "/token"
+          - suffix: /token
+          - prefix: /run/secrets/azure/tokens/
+          - prefix: /var/run/secrets/azure/tokens/
         severity: 5
         supportPolicy: false
         isTriggerAlert: true
-        mitreTactic: "TA0006"
-        mitreTechnique: "T1528"
+        mitreTactic: TA0006
+        mitreTechnique: T1528
         tags:
-          - "context:kubernetes"
-          - "anomaly"
-          - "serviceaccount"
-          - "applicationprofile"
+        - context:kubernetes
+        - anomaly
+        - serviceaccount
+        - applicationprofile
       - name: "Workload uses Kubernetes API unexpectedly"
         enabled: true
         id: "R0007"
@@ -278,32 +279,53 @@ spec:
           - "bpf"
           - "ebpf"
           - "applicationprofile"
-      - name: "Unexpected Sensitive File Access"
+      - name: Unexpected Sensitive File Access
         enabled: true
-        id: "R0010"
-        description: "Detecting access to sensitive files."
+        id: R0010
+        description: 'Detecting access to sensitive host and cluster-credential files (shadow, kubeconfigs, PKI, node tokens) across Kubernetes distributions: kubeadm, OpenShift, RKE2, k3s, k0s, MicroK8s.'
         expressions:
-          message: "'Unexpected sensitive file access: ' + event.path + ' by process ' + event.comm"
-          uniqueId: "event.comm + '_' + event.path"
+          message: '''Unexpected sensitive file access: '' + event.path + '' by process '' + event.comm'
+          uniqueId: event.comm + '_' + event.path
           ruleExpression:
-            - eventType: "open"
-              expression: "event.path.startsWith('/etc/shadow') && !ap.was_path_opened(event.containerId, event.path)"
+          - eventType: open
+            expression: "(event.path.startsWith('/etc/shadow') ||\n event.path.startsWith('/etc/kubernetes/admin.conf') ||\n event.path.startsWith('/etc/kubernetes/kubelet.conf') ||\n event.path.startsWith('/etc/kubernetes/controller-manager.conf')\
+              \ ||\n event.path.startsWith('/etc/kubernetes/scheduler.conf') ||\n event.path.startsWith('/etc/kubernetes/kubeconfig') ||\n event.path.startsWith('/etc/kubernetes/pki/') ||\n event.path.startsWith('/etc/kubernetes/static-pod-resources/')\
+              \ ||\n event.path.startsWith('/var/lib/kubelet/pki/') ||\n event.path.startsWith('/var/lib/kubelet/kubeconfig') ||\n event.path.startsWith('/etc/rancher/rke2/') ||\n event.path.startsWith('/var/lib/rancher/rke2/server/')\
+              \ ||\n event.path.startsWith('/etc/rancher/k3s/') ||\n event.path.startsWith('/var/lib/rancher/k3s/server/') ||\n event.path.startsWith('/etc/k0s/') ||\n event.path.startsWith('/var/lib/k0s/pki/')\
+              \ ||\n event.path.startsWith('/var/snap/microk8s/current/credentials/') ||\n event.path.startsWith('/var/snap/microk8s/current/certs/')) &&\n!ap.was_path_opened(event.containerId, event.path)\n"
         profileDependency: 1
         profileDataRequired:
           opens:
-            - prefix: "/etc/shadow"
+          - prefix: /etc/shadow
+          - prefix: /etc/kubernetes/admin.conf
+          - prefix: /etc/kubernetes/kubelet.conf
+          - prefix: /etc/kubernetes/controller-manager.conf
+          - prefix: /etc/kubernetes/scheduler.conf
+          - prefix: /etc/kubernetes/kubeconfig
+          - prefix: /etc/kubernetes/pki/
+          - prefix: /etc/kubernetes/static-pod-resources/
+          - prefix: /var/lib/kubelet/pki/
+          - prefix: /var/lib/kubelet/kubeconfig
+          - prefix: /etc/rancher/rke2/
+          - prefix: /var/lib/rancher/rke2/server/
+          - prefix: /etc/rancher/k3s/
+          - prefix: /var/lib/rancher/k3s/server/
+          - prefix: /etc/k0s/
+          - prefix: /var/lib/k0s/pki/
+          - prefix: /var/snap/microk8s/current/credentials/
+          - prefix: /var/snap/microk8s/current/certs/
         severity: 5
         supportPolicy: false
         isTriggerAlert: true
-        mitreTactic: "TA0006"
-        mitreTechnique: "T1005"
+        mitreTactic: TA0006
+        mitreTechnique: T1005
         tags:
-          - "context:kubernetes"
-          - "context:container"
-          - "context:host"
-          - "files"
-          - "anomaly"
-          - "applicationprofile"
+        - context:kubernetes
+        - context:container
+        - context:host
+        - files
+        - anomaly
+        - applicationprofile
       - name: "Unexpected Egress Network Traffic"
         enabled: false
         id: "R0011"
@@ -606,32 +628,54 @@ spec:
           - "miners"
           - "malicious"
           - "networkprofile"
-      - name: "Soft link created over sensitive file"
+      - name: Soft link created over sensitive file
         enabled: true
-        id: "R1010"
-        description: "Detects symlink creation over sensitive files"
+        id: R1010
+        description: Detects symlink creation over sensitive files
         expressions:
-          message: "'Symlink created over sensitive file: ' + event.oldPath + ' -> ' + event.newPath"
-          uniqueId: "event.comm + '_' + event.oldPath"
+          message: '''Symlink created over sensitive file: '' + event.oldPath + '' -> '' + event.newPath'
+          uniqueId: event.comm + '_' + event.oldPath
           ruleExpression:
-            - eventType: "symlink"
-              expression: "(event.oldPath.startsWith('/etc/shadow') || event.oldPath.startsWith('/etc/sudoers')) && !ap.was_path_opened(event.containerId, event.oldPath)"
+          - eventType: symlink
+            expression: "(event.oldPath.startsWith('/etc/shadow') ||\n event.oldPath.startsWith('/etc/sudoers') ||\n event.oldPath.startsWith('/etc/kubernetes/admin.conf') ||\n event.oldPath.startsWith('/etc/kubernetes/kubelet.conf')\
+              \ ||\n event.oldPath.startsWith('/etc/kubernetes/controller-manager.conf') ||\n event.oldPath.startsWith('/etc/kubernetes/scheduler.conf') ||\n event.oldPath.startsWith('/etc/kubernetes/kubeconfig')\
+              \ ||\n event.oldPath.startsWith('/etc/kubernetes/pki/') ||\n event.oldPath.startsWith('/etc/kubernetes/static-pod-resources/') ||\n event.oldPath.startsWith('/var/lib/kubelet/pki/') ||\n event.oldPath.startsWith('/var/lib/kubelet/kubeconfig')\
+              \ ||\n event.oldPath.startsWith('/etc/rancher/rke2/') ||\n event.oldPath.startsWith('/var/lib/rancher/rke2/server/') ||\n event.oldPath.startsWith('/etc/rancher/k3s/') ||\n event.oldPath.startsWith('/var/lib/rancher/k3s/server/')\
+              \ ||\n event.oldPath.startsWith('/etc/k0s/') ||\n event.oldPath.startsWith('/var/lib/k0s/pki/') ||\n event.oldPath.startsWith('/var/snap/microk8s/current/credentials/') ||\n event.oldPath.startsWith('/var/snap/microk8s/current/certs/'))\
+              \ &&\n!ap.was_path_opened(event.containerId, event.oldPath)\n"
         profileDependency: 1
         profileDataRequired:
           opens:
-            - prefix: "/etc/shadow"
-            - prefix: "/etc/sudoers"
+          - prefix: /etc/shadow
+          - prefix: /etc/sudoers
+          - prefix: /etc/kubernetes/admin.conf
+          - prefix: /etc/kubernetes/kubelet.conf
+          - prefix: /etc/kubernetes/controller-manager.conf
+          - prefix: /etc/kubernetes/scheduler.conf
+          - prefix: /etc/kubernetes/kubeconfig
+          - prefix: /etc/kubernetes/pki/
+          - prefix: /etc/kubernetes/static-pod-resources/
+          - prefix: /var/lib/kubelet/pki/
+          - prefix: /var/lib/kubelet/kubeconfig
+          - prefix: /etc/rancher/rke2/
+          - prefix: /var/lib/rancher/rke2/server/
+          - prefix: /etc/rancher/k3s/
+          - prefix: /var/lib/rancher/k3s/server/
+          - prefix: /etc/k0s/
+          - prefix: /var/lib/k0s/pki/
+          - prefix: /var/snap/microk8s/current/credentials/
+          - prefix: /var/snap/microk8s/current/certs/
         severity: 5
         supportPolicy: true
         isTriggerAlert: true
-        mitreTactic: "TA0006"
-        mitreTechnique: "T1005"
+        mitreTactic: TA0006
+        mitreTechnique: T1005
         tags:
-          - "context:kubernetes"
-          - "context:host"
-          - "anomaly"
-          - "symlink"
-          - "applicationprofile"
+        - context:kubernetes
+        - context:host
+        - anomaly
+        - symlink
+        - applicationprofile
       - name: "ld_preload Mechanism Use or ld.so.preload Modification"
         enabled: false
         id: "R1011"
@@ -658,31 +702,53 @@ spec:
           - "exec"
           - "malicious"
           - "applicationprofile"
-      - name: "Hard link created over sensitive file"
+      - name: Hard link created over sensitive file
         enabled: true
-        id: "R1012"
-        description: "Detecting hardlink creation over sensitive files."
+        id: R1012
+        description: Detecting hardlink creation over sensitive files.
         expressions:
-          message: "'Hardlink created over sensitive file: ' + event.oldPath + ' - ' + event.newPath"
-          uniqueId: "event.comm + '_' + event.oldPath"
+          message: '''Hardlink created over sensitive file: '' + event.oldPath + '' - '' + event.newPath'
+          uniqueId: event.comm + '_' + event.oldPath
           ruleExpression:
-            - eventType: "hardlink"
-              expression: "(event.oldPath.startsWith('/etc/shadow') || event.oldPath.startsWith('/etc/sudoers')) && !ap.was_path_opened(event.containerId, event.oldPath)"
+          - eventType: hardlink
+            expression: "(event.oldPath.startsWith('/etc/shadow') ||\n event.oldPath.startsWith('/etc/sudoers') ||\n event.oldPath.startsWith('/etc/kubernetes/admin.conf') ||\n event.oldPath.startsWith('/etc/kubernetes/kubelet.conf')\
+              \ ||\n event.oldPath.startsWith('/etc/kubernetes/controller-manager.conf') ||\n event.oldPath.startsWith('/etc/kubernetes/scheduler.conf') ||\n event.oldPath.startsWith('/etc/kubernetes/kubeconfig')\
+              \ ||\n event.oldPath.startsWith('/etc/kubernetes/pki/') ||\n event.oldPath.startsWith('/etc/kubernetes/static-pod-resources/') ||\n event.oldPath.startsWith('/var/lib/kubelet/pki/') ||\n event.oldPath.startsWith('/var/lib/kubelet/kubeconfig')\
+              \ ||\n event.oldPath.startsWith('/etc/rancher/rke2/') ||\n event.oldPath.startsWith('/var/lib/rancher/rke2/server/') ||\n event.oldPath.startsWith('/etc/rancher/k3s/') ||\n event.oldPath.startsWith('/var/lib/rancher/k3s/server/')\
+              \ ||\n event.oldPath.startsWith('/etc/k0s/') ||\n event.oldPath.startsWith('/var/lib/k0s/pki/') ||\n event.oldPath.startsWith('/var/snap/microk8s/current/credentials/') ||\n event.oldPath.startsWith('/var/snap/microk8s/current/certs/'))\
+              \ &&\n!ap.was_path_opened(event.containerId, event.oldPath)\n"
         profileDependency: 1
         profileDataRequired:
           opens:
-            - prefix: "/etc/shadow"
-            - prefix: "/etc/sudoers"
+          - prefix: /etc/shadow
+          - prefix: /etc/sudoers
+          - prefix: /etc/kubernetes/admin.conf
+          - prefix: /etc/kubernetes/kubelet.conf
+          - prefix: /etc/kubernetes/controller-manager.conf
+          - prefix: /etc/kubernetes/scheduler.conf
+          - prefix: /etc/kubernetes/kubeconfig
+          - prefix: /etc/kubernetes/pki/
+          - prefix: /etc/kubernetes/static-pod-resources/
+          - prefix: /var/lib/kubelet/pki/
+          - prefix: /var/lib/kubelet/kubeconfig
+          - prefix: /etc/rancher/rke2/
+          - prefix: /var/lib/rancher/rke2/server/
+          - prefix: /etc/rancher/k3s/
+          - prefix: /var/lib/rancher/k3s/server/
+          - prefix: /etc/k0s/
+          - prefix: /var/lib/k0s/pki/
+          - prefix: /var/snap/microk8s/current/credentials/
+          - prefix: /var/snap/microk8s/current/certs/
         severity: 5
         supportPolicy: true
         isTriggerAlert: true
-        mitreTactic: "TA0006"
-        mitreTechnique: "T1005"
+        mitreTactic: TA0006
+        mitreTechnique: T1005
         tags:
-          - "context:kubernetes"
-          - "files"
-          - "malicious"
-          - "applicationprofile"
+        - context:kubernetes
+        - files
+        - malicious
+        - applicationprofile
       - name: "Unexpected Ptrace Syscall Usage"
         enabled: true
         id: "R1015"
