@@ -1,34 +1,29 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: hardlink-created-over-sensitive-file-rule
+  name: "hardlink-created-over-sensitive-file-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Hard link created over sensitive file"
+    - description: "Detecting hardlink creation over sensitive files."
       enabled: true
-      id: "R1012"
-      description: "Detecting hardlink creation over sensitive files."
       expressions:
         message: "'Hardlink created over sensitive file: ' + event.oldPath + ' - ' + event.newPath"
-        uniqueId: "event.comm + '_' + event.oldPath"
         ruleExpression:
-          - eventType: "hardlink"
-            expression: "(event.oldPath.startsWith('/etc/shadow') || event.oldPath.startsWith('/etc/sudoers')) && !ap.was_path_opened(event.containerId, event.oldPath)"
+          - eventType: hardlink
+            expression: "(event.oldPath.startsWith('/etc/shadow') || event.oldPath.startsWith('/etc/sudoers')) && !cp.was_path_opened(event.containerId, event.oldPath)"
+        uniqueId: "event.comm + '_' + event.oldPath"
+      id: R1012
+      isTriggerAlert: true
+      mitreTactic: TA0006
+      mitreTechnique: T1005
+      name: "Hard link created over sensitive file"
       profileDependency: 1
-      profileDataRequired:
-        opens:
-          - prefix: "/etc/shadow"
-          - prefix: "/etc/sudoers"
       severity: 5
       supportPolicy: true
-      isTriggerAlert: true
-      mitreTactic: "TA0006"
-      mitreTechnique: "T1005"
       tags:
-        - "context:kubernetes"
-        - "files"
-        - "malicious"
-        - "applicationprofile"
+        - files
+        - malicious
+        - applicationprofile

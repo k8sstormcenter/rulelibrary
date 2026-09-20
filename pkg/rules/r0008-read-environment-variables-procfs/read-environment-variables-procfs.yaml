@@ -1,41 +1,32 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: read-environment-variables-procfs-rule
+  name: "read-environment-variables-procfs-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Read Environment Variables from procfs"
+    - description: "Detecting reading environment variables from procfs."
       enabled: true
-      id: "R0008"
-      description: "Detecting reading environment variables from procfs."
       expressions:
         message: "'Reading environment variables from procfs: ' + event.path + ' by process ' + event.comm"
-        uniqueId: "event.comm"
         ruleExpression:
-          - eventType: "open"
-            expression: >
-              event.path.startsWith('/proc/') && 
-              event.path.endsWith('/environ') &&
-              !ap.was_path_opened_with_suffix(event.containerId, '/environ')
-      state:
-        includePrefixes:
-          - /proc
-      profileDependency: 0 # Required
-      profileDataRequired:
-        opens:
-          - suffix: "/environ"
-      severity: 5 # Medium
-      supportPolicy: false
+          - eventType: open
+            expression: 'event.path.startsWith(''/proc/'') &&  event.path.endsWith(''/environ'') && !cp.was_path_opened_with_suffix(event.containerId, ''/environ'')
+
+              '
+        uniqueId: "event.comm + '_' + event.path"
+      id: R0008
       isTriggerAlert: true
-      mitreTactic: "TA0006"
+      mitreTactic: TA0006
       mitreTechnique: "T1552.001"
+      name: "Read Environment Variables from procfs"
+      profileDependency: 0
+      severity: 5
+      supportPolicy: false
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "anomaly"
-        - "procfs"
-        - "environment"
-        - "applicationprofile"
+        - anomaly
+        - procfs
+        - environment
+        - applicationprofile

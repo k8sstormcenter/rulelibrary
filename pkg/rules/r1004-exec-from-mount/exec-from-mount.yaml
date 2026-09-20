@@ -1,33 +1,29 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: exec-from-mount-rule
+  name: "exec-from-mount-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Process executed from mount"
+    - description: "Detecting exec calls from mounted paths."
       enabled: true
-      id: "R1004"
-      description: "Detecting exec calls from mounted paths."
       expressions:
         message: "'Process (' + event.comm + ') was executed from a mounted path'"
-        uniqueId: "event.comm"
         ruleExpression:
-          - eventType: "exec"
-            expression: "!ap.was_executed(event.containerId, (event.exepath != \"\" ? event.exepath : parse.get_exec_path(event.args, event.comm))) && k8s.get_container_mount_paths(event.namespace, event.podName, event.containerName).exists(mount, event.exepath.startsWith(mount) || (event.exepath != \"\" ? event.exepath : parse.get_exec_path(event.args, event.comm)).startsWith(mount))"
+          - eventType: exec
+            expression: "!cp.was_executed(event.containerId, parse.get_exec_path(event.args, event.comm, event.exepath)) && k8s.get_container_mount_paths(event.namespace, event.podName, event.containerName).exists(mount, event.exepath.startsWith(mount) || parse.get_exec_path(event.args, event.comm, event.exepath).startsWith(mount))"
+        uniqueId: "event.comm"
+      id: R1004
+      isTriggerAlert: true
+      mitreTactic: TA0002
+      mitreTechnique: T1059
+      name: "Process executed from mount"
       profileDependency: 1
-      profileDataRequired:
-        execs: all
       severity: 5
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0002"
-      mitreTechnique: "T1059"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "exec"
-        - "mount"
-        - "applicationprofile"
+        - exec
+        - mount
+        - applicationprofile

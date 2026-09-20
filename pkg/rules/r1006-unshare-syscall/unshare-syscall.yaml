@@ -1,36 +1,31 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: unshare-syscall-rule
+  name: "unshare-syscall-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Unexpected unshare Syscall in Container"
+    - description: "Detecting Unshare System Call usage, which can be used to escape container."
       enabled: true
-      id: "R1006"
-      description: "Detecting use of the unshare system call (a namespace-manipulation capability that can be used to escape a container) by a non-runc process, where it was not seen in the container's application-profile baseline."
       expressions:
         message: "'Unshare system call (unshare) was called by process (' + event.comm + ')'"
-        uniqueId: "event.comm + '_' + 'unshare'"
         ruleExpression:
-          - eventType: "unshare"
-            expression: "event.pcomm != 'runc' && !ap.was_syscall_used(event.containerId, 'unshare')"
-      profileDependency: 1
-      profileDataRequired:
-        syscalls:
-          - exact: "unshare"
+          - eventType: unshare
+            expression: "event.pcomm != 'runc' && !cp.was_syscall_used(event.containerId, 'unshare')"
+        uniqueId: "event.comm + '_' + 'unshare'"
+      id: R1006
+      isTriggerAlert: true
+      mitreTactic: TA0004
+      mitreTechnique: T1611
+      name: "Process tries to escape container"
+      profileDependency: 2
       severity: 5
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0004"
-      mitreTechnique: "T1611"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "unshare"
-        - "escape"
-        - "unshare"
-        - "anomaly"
-        - "applicationprofile"
+        - unshare
+        - escape
+        - unshare
+        - anomaly
+        - applicationprofile

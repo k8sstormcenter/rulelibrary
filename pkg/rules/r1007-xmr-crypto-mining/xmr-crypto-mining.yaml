@@ -1,31 +1,29 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: xmr-crypto-mining-rule
+  name: "xmr-crypto-mining-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Crypto miner launched"
+    - description: "Detecting XMR Crypto Miners by randomx algorithm usage."
       enabled: true
-      id: "R1007"
-      description: "Detecting XMR Crypto Miners by randomx algorithm usage."
       expressions:
         message: "'XMR Crypto Miner process: (' + event.exepath + ') executed'"
-        uniqueId: "event.exepath + '_' + event.comm"
         ruleExpression:
-          - eventType: "randomx"
-            expression: "true"
+          - eventType: randomx
+            expression: 'true'
+        uniqueId: "event.exepath + '_' + event.comm"
+      id: R1007
+      isTriggerAlert: true
+      mitreTactic: TA0040
+      mitreTechnique: "T1496.001"
+      name: "Crypto miner launched"
       profileDependency: 2
       severity: 10
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0040"
-      mitreTechnique: "T1496.001"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "crypto"
-        - "miners"
-        - "malicious"
+        - crypto
+        - miners
+        - malicious

@@ -1,39 +1,31 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: crypto-mining-related-port-rule
+  name: "crypto-mining-related-port-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Crypto Mining Related Port Communication"
+    - description: "Detecting Crypto Miners by suspicious port usage."
       enabled: true
-      id: "R1009"
-      description: "Detecting Crypto Miners by suspicious port usage."
       expressions:
         message: "'Detected crypto mining related port communication on port ' + string(event.dstPort) + ' to ' + event.dstAddr + ' with protocol ' + event.proto"
-        uniqueId: "event.comm + '_' + string(event.dstPort)"
         ruleExpression:
-          - eventType: "network"
-            expression: "event.proto == 'TCP' && event.pktType == 'OUTGOING' && event.dstPort in [3333, 45700] && !nn.was_address_in_egress(event.containerId, event.dstAddr)"
-      state:
-        ports:
-          - 3333
-          - 45700
-      profileDependency: 1
-      profileDataRequired:
-        egressAddresses: all
-      severity: 8 # High
-      supportPolicy: false
+          - eventType: network
+            expression: "event.proto == 'TCP' && event.pktType == 'OUTGOING' && event.dstPort in [3333, 45700] && !cp.was_address_in_egress(event.containerId, event.dstAddr)"
+        uniqueId: "event.comm + '_' + string(event.dstPort)"
+      id: R1009
       isTriggerAlert: false
-      mitreTactic: "TA0040"
+      mitreTactic: TA0040
       mitreTechnique: "T1496.001"
+      name: "Crypto Mining Related Port Communication"
+      profileDependency: 1
+      severity: 8
+      supportPolicy: false
       tags:
-        - "context:kubernetes"
-        - "context:host"
-        - "network"
-        - "crypto"
-        - "miners"
-        - "malicious"
-        - "networkprofile"
+        - network
+        - crypto
+        - miners
+        - malicious
+        - networkprofile

@@ -1,34 +1,30 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: unexpected-egress-network-traffic-rule
+  name: "unexpected-egress-network-traffic-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Unexpected Egress Network Traffic"
-      enabled: false
-      id: "R0011"
-      description: "Detecting unexpected egress network traffic that is not whitelisted by application profile."
+    - description: "Detecting unexpected egress network traffic that is not whitelisted by application profile."
+      enabled: true
       expressions:
         message: "'Unexpected egress network communication to: ' + event.dstAddr + ':' + string(event.dstPort) + ' using ' + event.proto + ' from: ' + event.containerName"
-        uniqueId: "event.dstAddr + '_' + string(event.dstPort) + '_' + event.proto"
         ruleExpression:
-          - eventType: "network"
-            expression: "event.pktType == 'OUTGOING' && !net.is_private_ip(event.dstAddr) && !nn.was_address_in_egress(event.containerId, event.dstAddr)"
+          - eventType: network
+            expression: "event.pktType == 'OUTGOING' && !event.dstAddr.startsWith('127.') && event.dstAddr != '::1' && !cp.was_address_port_protocol_in_egress(event.containerId, event.dstAddr, event.dstPort, event.proto) && !cp.was_selector_in_egress(event.containerId, event.dstNamespace, event.dstPodLabels, event.dstPort, event.proto)"
+        uniqueId: "event.dstAddr + '_' + string(event.dstPort) + '_' + event.proto"
+      id: R0011
+      isTriggerAlert: true
+      mitreTactic: TA0010
+      mitreTechnique: T1041
+      name: "Unexpected Egress Network Traffic"
       profileDependency: 0
-      profileDataRequired:
-        egressAddresses: all
-      severity: 8 # High
+      severity: 8
       supportPolicy: false
-      isTriggerAlert: false
-      mitreTactic: "TA0010"
-      mitreTechnique: "T1041"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "whitelisted"
-        - "network"
-        - "anomaly"
-        - "networkprofile"
+        - whitelisted
+        - network
+        - anomaly
+        - networkprofile

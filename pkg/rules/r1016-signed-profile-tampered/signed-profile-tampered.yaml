@@ -1,28 +1,27 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: signed-profile-tampered-rule
+  name: "signed-profile-tampered-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Signed profile tampered"
+    - description: "Detects when a previously signed ApplicationProfile or NetworkNeighborhood has been tampered with (signature no longer valid)."
       enabled: true
-      id: "R1016"
-      description: "Detecting tampering with a cryptographically signed user-managed profile (ApplicationProfile or NetworkNeighborhood): the signature annotation is present but no longer verifies. This alert is emitted by node-agent when it re-verifies a signed user overlay on profile-cache load, not in response to an eBPF event, so it carries no CEL ruleExpression."
       expressions:
-        message: "'Signed profile tampered: signature present but no longer valid'"
+        message: "'Signed profile tampered'"
         uniqueId: "'R1016'"
         ruleExpression: []
+      id: R1016
+      isTriggerAlert: false
+      mitreTactic: TA0005
+      mitreTechnique: T1562
+      name: "Signed profile tampered"
       profileDependency: 2
       severity: 10
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0005"
-      mitreTechnique: "T1562"
       tags:
-        - "context:kubernetes"
-        - "context:host"
-        - "signature"
-        - "malicious"
+        - integrity
+        - signature
+        - tamper

@@ -1,35 +1,29 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: unexpected-sensitive-file-access-rule
+  name: "unexpected-sensitive-file-access-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Unexpected Sensitive File Access"
+    - description: "Detecting access to sensitive files."
       enabled: true
-      id: "R0010"
-      description: "Detecting access to sensitive files."
       expressions:
         message: "'Unexpected sensitive file access: ' + event.path + ' by process ' + event.comm"
-        uniqueId: "event.comm + '_' + event.path"
         ruleExpression:
-          - eventType: "open"
-            expression: "event.path.startsWith('/etc/shadow') && !ap.was_path_opened(event.containerId, event.path)"
+          - eventType: open
+            expression: "event.path.startsWith('/etc/shadow') && !cp.was_path_opened(event.containerId, event.path)"
+        uniqueId: "event.comm + '_' + event.path"
+      id: R0010
+      isTriggerAlert: true
+      mitreTactic: TA0006
+      mitreTechnique: T1005
+      name: "Unexpected Sensitive File Access"
       profileDependency: 1
-      profileDataRequired:
-        opens:
-          - prefix: "/etc/shadow"
       severity: 5
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0006"
-      mitreTechnique: "T1005"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "context:host"
-        - "files"
-        - "anomaly"
-        - "applicationprofile"
+        - files
+        - anomaly
+        - applicationprofile

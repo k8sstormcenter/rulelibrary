@@ -1,35 +1,31 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: malicious-ssh-connection-rule
+  name: "malicious-ssh-connection-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "SSH Connection to Unexpected Destination on Non-Standard Port"
+    - description: "Detecting ssh connection to disallowed port"
       enabled: false
-      id: "R1003"
-      description: "Detecting an SSH connection to a non-standard port where the destination address is not in the container's learned egress baseline."
       expressions:
-        message: "'SSH connection to unexpected destination on non-standard port: ' + event.dstIp + ':' + string(dyn(event.dstPort))"
-        uniqueId: "event.comm + '_' + event.dstIp + '_' + string(dyn(event.dstPort))"
+        message: "'Malicious SSH connection attempt to ' + event.dstIp + ':' + string(dyn(event.dstPort))"
         ruleExpression:
-          - eventType: "ssh"
-            expression: "dyn(event.srcPort) >= 32768 && dyn(event.srcPort) <= 60999 && !(dyn(event.dstPort) in [22, 2022]) && !nn.was_address_in_egress(event.containerId, event.dstIp)"
-      profileDependency: 1
-      profileDataRequired:
-        egressAddresses: all
-      severity: 8 # High
-      supportPolicy: false
+          - eventType: ssh
+            expression: "dyn(event.srcPort) >= 32768 && dyn(event.srcPort) <= 60999 && !(dyn(event.dstPort) in [22, 2022]) && !cp.was_address_in_egress(event.containerId, event.dstIp)"
+        uniqueId: "event.comm + '_' + event.dstIp + '_' + string(dyn(event.dstPort))"
+      id: R1003
       isTriggerAlert: true
-      mitreTactic: "TA0008"
+      mitreTactic: TA0008
       mitreTechnique: "T1021.001"
+      name: "Disallowed ssh connection"
+      profileDependency: 1
+      severity: 8
+      supportPolicy: false
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "ssh"
-        - "connection"
-        - "port"
-        - "malicious"
-        - "networkprofile"
+        - ssh
+        - connection
+        - port
+        - malicious
+        - networkprofile

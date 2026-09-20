@@ -1,34 +1,30 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: unexpected-process-launched-rule
+  name: "unexpected-process-launched-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Unexpected process launched"
+    - description: "Detects unexpected process launches that are not in the baseline"
       enabled: true
-      id: "R0001"
-      description: "Detects unexpected process launches that are not in the baseline"
       expressions:
         message: "'Unexpected process launched: ' + event.comm + ' with PID ' + string(event.pid)"
-        uniqueId: "event.comm + '_' + event.exepath"
         ruleExpression:
-          - eventType: "exec"
-            expression: "!ap.was_executed(event.containerId, (event.exepath != \"\" ? event.exepath : parse.get_exec_path(event.args, event.comm)))"
+          - eventType: exec
+            expression: "!cp.was_executed(event.containerId, parse.get_exec_path(event.args, event.comm, event.exepath))"
+        uniqueId: "event.comm + '_' + event.exepath"
+      id: R0001
+      isTriggerAlert: true
+      mitreTactic: TA0002
+      mitreTechnique: T1059
+      name: "Unexpected process launched"
       profileDependency: 0
-      profileDataRequired:
-        execs: all
       severity: 1
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0002"
-      mitreTechnique: "T1059"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "anomaly"
-        - "process"
-        - "exec"
-        - "applicationprofile"
+        - anomaly
+        - process
+        - exec
+        - applicationprofile

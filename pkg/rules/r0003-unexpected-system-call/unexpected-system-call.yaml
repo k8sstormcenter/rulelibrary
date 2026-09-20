@@ -1,33 +1,29 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: unexpected-system-call-rule
+  name: "unexpected-system-call-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Syscalls Anomalies in container"
-      enabled: true
-      id: "R0003"
-      description: "Detects unexpected system calls that are not whitelisted by application profile"
+    - description: "Detects unexpected system calls that are not whitelisted by application profile"
+      enabled: false
       expressions:
         message: "'Unexpected system call detected: ' + event.syscallName + ' with PID ' + string(event.pid)"
-        uniqueId: "event.syscallName"
         ruleExpression:
-          - eventType: "syscall"
-            expression: "!ap.was_syscall_used(event.containerId, event.syscallName)"
+          - eventType: syscall
+            expression: "!cp.was_syscall_used(event.containerId, event.syscallName)"
+        uniqueId: "event.syscallName"
+      id: R0003
+      isTriggerAlert: false
+      mitreTactic: TA0002
+      mitreTechnique: T1059
+      name: "Syscalls Anomalies in container"
       profileDependency: 0
-      profileDataRequired:
-        syscalls: all
       severity: 1
       supportPolicy: false
-      isTriggerAlert: false
-      mitreTactic: "TA0002"
-      mitreTechnique: "T1059"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "anomaly"
-        - "syscall"
-        - "applicationprofile"
+        - anomaly
+        - syscall
+        - applicationprofile

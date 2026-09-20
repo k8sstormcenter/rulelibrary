@@ -1,38 +1,31 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: exec-binary-not-in-base-image-rule
+  name: "exec-binary-not-in-base-image-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Drifted process executed"
+    - description: "Detecting exec calls of binaries that are not included in the base image"
       enabled: true
-      id: "R1001"
-      description: "Detecting exec calls of binaries that are not included in the base image"
       expressions:
         message: "'Process (' + event.comm + ') was executed and is not part of the image'"
-        uniqueId: "event.comm + '_' + event.exepath + '_' + event.pcomm"
         ruleExpression:
-          - eventType: "exec"
-            expression: >
-              (event.upperlayer == true ||
-               event.pupperlayer == true) &&
-              !ap.was_executed(event.containerId, (event.exepath != "" ? event.exepath : parse.get_exec_path(event.args, event.comm)))
+          - eventType: exec
+            expression: "(event.upperlayer == true ||\n event.pupperlayer == true) &&\n!cp.was_executed(event.containerId, parse.get_exec_path(event.args, event.comm, event.exepath))\n"
+        uniqueId: "event.comm + '_' + event.exepath + '_' + event.pcomm"
+      id: R1001
+      isTriggerAlert: true
+      mitreTactic: TA0005
+      mitreTechnique: T1036
+      name: "Drifted process executed"
       profileDependency: 1
-      profileDataRequired:
-        execs: all
       severity: 8
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0005"
-      mitreTechnique: "T1036"
       tags:
-        - "context:kubernetes"
-        - "context:container"
-        - "exec"
-        - "malicious"
-        - "binary"
+        - exec
+        - malicious
+        - binary
         - "base image"
-        - "applicationprofile"
+        - applicationprofile

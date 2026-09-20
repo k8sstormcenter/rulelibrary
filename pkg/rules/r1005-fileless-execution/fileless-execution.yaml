@@ -1,31 +1,29 @@
-apiVersion: kubescape.io/v1
+apiVersion: "kubescape.io/v1"
 kind: Rules
 metadata:
-  name: fileless-execution-rule
+  name: "fileless-execution-rule"
   namespace: kubescape
   labels:
     app: kubescape
 spec:
   rules:
-    - name: "Fileless execution detected"
+    - description: "Detecting Fileless Execution"
       enabled: true
-      id: "R1005"
-      description: "Detecting Fileless Execution"
       expressions:
-        message: '''Fileless execution detected: exec call "'' + event.comm + ''" runs from a memory-backed source (memfd / /proc/self/fd)'''
-        uniqueId: "event.comm + '_' + event.exepath + '_' + event.pcomm"
+        message: "'Fileless execution detected: exec call \"' + event.comm + '\" is from a malicious source'"
         ruleExpression:
-          - eventType: "exec"
+          - eventType: exec
             expression: "event.exepath.contains('memfd') || event.exepath.startsWith('/proc/self/fd') || event.exepath.matches('/proc/[0-9]+/fd/[0-9]+')"
+        uniqueId: "event.comm + '_' + event.exepath + '_' + event.pcomm"
+      id: R1005
+      isTriggerAlert: true
+      mitreTactic: TA0005
+      mitreTechnique: T1620
+      name: "Fileless execution detected"
       profileDependency: 2
       severity: 8
       supportPolicy: false
-      isTriggerAlert: true
-      mitreTactic: "TA0005"
-      mitreTechnique: "T1620"
       tags:
-        - "context:kubernetes"
-        - "context:host"
-        - "fileless"
-        - "execution"
-        - "malicious"
+        - fileless
+        - execution
+        - malicious
