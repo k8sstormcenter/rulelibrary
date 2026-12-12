@@ -1,12 +1,11 @@
-apiVersion: kubescape.io/v1
+apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
-  name: kubescape-rules
+  name: default-rules
   namespace: kubescape
-  annotations:
-    kubescape.io/namespace: kubescape
   labels:
     app: kubescape
+    sbob/namespace: kubescape
 spec:
   rules:
   - description: "Detects unexpected process launches that are not in the baseline"

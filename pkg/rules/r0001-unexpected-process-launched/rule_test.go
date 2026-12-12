@@ -12,11 +12,11 @@ import (
 	"github.com/kubescape/storage/pkg/apis/softwarecomposition/v1beta1"
 	"github.com/stretchr/testify/require"
 
+	"github.com/k8sstormcenter/rulelibrary/pkg/common"
 	objectcachev1 "github.com/kubescape/node-agent/pkg/objectcache/v1"
 	celengine "github.com/kubescape/node-agent/pkg/rulemanager/cel"
 	"github.com/kubescape/node-agent/pkg/rulemanager/cel/libraries/cache"
 	"github.com/kubescape/node-agent/pkg/utils"
-	"github.com/kubescape/rulelibrary/pkg/common"
 )
 
 func TestR0001UnexpectedProcessLaunched(t *testing.T) {
