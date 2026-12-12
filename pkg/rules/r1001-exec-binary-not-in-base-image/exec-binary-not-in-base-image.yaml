@@ -1,10 +1,10 @@
-apiVersion: "kubescape.io/v1"
+apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "exec-binary-not-in-base-image-rule"
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - description: "Detecting exec calls of binaries that are not included in the base image"

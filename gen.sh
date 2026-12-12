@@ -27,15 +27,14 @@ trap cleanup EXIT
 
 # Create the Rule instance header
 cat > "$TEMP_DIR/rule-header.yaml" << 'EOF'
-apiVersion: kubescape.io/v1
+apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
-  name: kubescape-rules
-  namespace: kubescape
-  annotations:
-    kubescape.io/namespace: kubescape
+  name: default-rules
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
+    sbob/namespace: bob
 spec:
   rules:
 EOF

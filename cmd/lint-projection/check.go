@@ -28,7 +28,6 @@ func (f Finding) String() string {
 	return fmt.Sprintf("%s:%d: %s: %s: %s: %s", f.File, f.Line, f.RuleID, f.Severity, f.Check, f.Message)
 }
 
-// ruleDoc mirrors the relevant fields of a kubescape/rulelibrary rule YAML.
 // We only need profileDependency and profileDataRequired here.
 type ruleDoc struct {
 	Spec struct {

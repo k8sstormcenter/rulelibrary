@@ -13,8 +13,8 @@
 
 Detects tampering with a cryptographically signed, user-managed profile —
 an `ApplicationProfile` or `NetworkNeighborhood` referenced by a pod via the
-`kubescape.io/user-defined-profile` label and signed under the
-`signature.kubescape.io/*` annotations.
+`sbob/user-defined-profile` label and signed under the
+`sbob/*` signature keys.
 
 node-agent re-verifies the signature every time the profile is loaded into the
 `ContainerProfileCache`. When the signature annotation is **present but no

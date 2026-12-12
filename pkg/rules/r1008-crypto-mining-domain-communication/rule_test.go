@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/goradd/maps"
+	"github.com/k8sstormcenter/rulelibrary/pkg/common"
 	"github.com/kubescape/node-agent/pkg/config"
 	"github.com/kubescape/node-agent/pkg/ebpf/events"
 	"github.com/kubescape/node-agent/pkg/objectcache"
@@ -12,7 +13,6 @@ import (
 	celengine "github.com/kubescape/node-agent/pkg/rulemanager/cel"
 	"github.com/kubescape/node-agent/pkg/rulemanager/cel/libraries/cache"
 	"github.com/kubescape/node-agent/pkg/utils"
-	"github.com/kubescape/rulelibrary/pkg/common"
 )
 
 func TestR1008CryptoMiningDomainCommunication(t *testing.T) {

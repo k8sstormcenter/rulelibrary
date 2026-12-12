@@ -1,6 +1,8 @@
-# Kubescape Rule Library
+# Rule Library
 
-Kubescape's CEL (Common Expression Language) runtime threat detection rules library. This repository contains a collection of security rules that can be used for runtime threat detection in Kubernetes environments.
+CEL (Common Expression Language) runtime threat detection rules for bob-daemon. This repository contains a collection of security rules that can be used for runtime threat detection in Kubernetes environments.
+
+This repository is a fork of the [Kubescape rule library](https://github.com/kubescape/rulelibrary). The rules, their format and the CEL approach to runtime detection come from the Kubescape maintainers and community, who wrote them in the open and shared them with everyone. We are very grateful for that work. The rules here are evaluated against a learned behaviour document through the `cp.` profile functions and are published as `Rules` objects in the `rules.sbob/v1` API.
 
 ## Overview
 
@@ -11,13 +13,13 @@ The rule library provides a structured way to define security rules using YAML f
 Each rule is defined in a YAML file with the following structure:
 
 ```yaml
-apiVersion: kubescape.io/v1
+apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
   name: rule-name-rule
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - name: "Rule Display Name"
@@ -144,13 +146,13 @@ make generate-rules-crd
 The script generates `rules-crd.yaml` containing:
 
 ```yaml
-apiVersion: kubescape.io/v1
+apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
-  name: kubescape-rules
-  namespace: kubescape
+  name: default-rules
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - name: "Rule 1"

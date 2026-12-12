@@ -1,4 +1,4 @@
-module github.com/kubescape/rulelibrary
+module github.com/k8sstormcenter/rulelibrary
 
 go 1.25.8
 

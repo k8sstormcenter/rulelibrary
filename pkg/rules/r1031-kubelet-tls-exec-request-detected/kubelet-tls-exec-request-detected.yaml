@@ -1,10 +1,10 @@
-apiVersion: "kubescape.io/v1"
+apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "kubelet-tls-exec-request-detected-rule"
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - description: "Detects plaintext exec API calls intercepted from kubelet TLS connections, indicating potential unauthorized command execution via the kubelet API."
