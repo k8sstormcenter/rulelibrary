@@ -2,7 +2,7 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "kernel-module-load-rule"
-  namespace: bob
+  namespace: honey
   labels:
     app: bob
 spec:

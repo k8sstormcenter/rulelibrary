@@ -2,7 +2,7 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "crypto-mining-domain-communication-rule"
-  namespace: bob
+  namespace: honey
   labels:
     app: bob
 spec:

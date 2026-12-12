@@ -2,7 +2,7 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "unshare-syscall-rule"
-  namespace: bob
+  namespace: honey
   labels:
     app: bob
 spec:
