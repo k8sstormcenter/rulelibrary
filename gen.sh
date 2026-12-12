@@ -31,10 +31,10 @@ apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
   name: default-rules
-  namespace: bob
+  namespace: honey
   labels:
     app: bob
-    sbob/namespace: bob
+    sbob/namespace: honey
 spec:
   rules:
 EOF

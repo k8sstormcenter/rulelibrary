@@ -17,7 +17,7 @@ apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
   name: rule-name-rule
-  namespace: bob
+  namespace: honey
   labels:
     app: bob
 spec:
@@ -150,7 +150,7 @@ apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
   name: default-rules
-  namespace: bob
+  namespace: honey
   labels:
     app: bob
 spec:

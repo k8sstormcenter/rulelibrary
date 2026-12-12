@@ -2,7 +2,7 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "read-environment-variables-procfs-rule"
-  namespace: bob
+  namespace: honey
   labels:
     app: bob
 spec:
