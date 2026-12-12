@@ -2,9 +2,9 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "read-environment-variables-procfs-rule"
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - description: "Detecting reading environment variables from procfs."

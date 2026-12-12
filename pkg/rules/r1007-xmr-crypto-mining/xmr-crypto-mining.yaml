@@ -2,9 +2,9 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "xmr-crypto-mining-rule"
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - description: "Detecting XMR Crypto Miners by randomx algorithm usage."

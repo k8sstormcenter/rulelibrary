@@ -2,9 +2,9 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "signed-profile-tampered-rule"
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - description: "Detects when a previously signed ApplicationProfile or NetworkNeighborhood has been tampered with (signature no longer valid)."

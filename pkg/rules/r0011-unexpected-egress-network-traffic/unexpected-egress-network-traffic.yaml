@@ -2,9 +2,9 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "unexpected-egress-network-traffic-rule"
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - description: "Detecting unexpected egress network traffic that is not whitelisted by application profile."

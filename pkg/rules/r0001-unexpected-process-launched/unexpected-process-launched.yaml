@@ -2,9 +2,9 @@ apiVersion: "rules.sbob/v1"
 kind: Rules
 metadata:
   name: "unexpected-process-launched-rule"
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - description: "Detects unexpected process launches that are not in the baseline"

@@ -17,9 +17,9 @@ apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
   name: rule-name-rule
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - name: "Rule Display Name"
@@ -150,9 +150,9 @@ apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
   name: default-rules
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
+    app: bob
 spec:
   rules:
     - name: "Rule 1"

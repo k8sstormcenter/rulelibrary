@@ -31,10 +31,10 @@ apiVersion: rules.sbob/v1
 kind: Rules
 metadata:
   name: default-rules
-  namespace: kubescape
+  namespace: bob
   labels:
-    app: kubescape
-    sbob/namespace: kubescape
+    app: bob
+    sbob/namespace: bob
 spec:
   rules:
 EOF
